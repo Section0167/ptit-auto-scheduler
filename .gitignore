@@ -1,0 +1,26 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local QA, tests, notes & scratch outputs (keep repo runtime-only)
+qa-*/
+__pycache__/
+*.py[cod]
+*.zip
+*.crx
+*.pem
+*.png
+*.log
+watch_*
+lich-*.html
+*.test.cjs
+test.cjs
+test-*.cjs
+SPEC.md
+HUONG-DAN.md
+
+# Node
+node_modules/

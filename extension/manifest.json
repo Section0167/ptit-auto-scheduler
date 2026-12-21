@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "PTIT · Tự xếp lịch",
+  "version": "1.3.0",
+  "description": "Tự phát hiện học kỳ, môn học trên cổng PTIT, ghép lịch sáng/chiều hoặc tự chọn nhóm và lưu trên máy.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://dkmh.ptit.edu.vn/course-registration*"
+      ],
+      "js": [
+        "engine.js",
+        "panel.js"
+      ]
+    }
+  ],
+  "permissions": [
+    "scripting", "storage"
+  ],
+  "host_permissions": [
+    "https://dkmh.ptit.edu.vn/*"
+  ],
+  "background": {
+    "service_worker": "start.js"
+  },
+  "action": {
+    "default_title": "Xếp lịch PTIT"
+  }
+}
