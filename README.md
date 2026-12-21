@@ -22,7 +22,8 @@ Extension trình duyệt **Manifest V3** dành cho cổng đăng ký tín chỉ 
 
 ## Tính năng chính
 
-- **Tự phát hiện học kỳ & danh sách môn trên cổng (`v1.3.0`):**
+- **Nút Kiểm tra cập nhật từ GitHub (`v1.4.0`):** Nút **Cập nhật** ngay trên thanh tiêu đề panel gọi GitHub Releases API từ Service Worker (`start.js`) để đối chiếu phiên bản mới nhất và hiện liên kết tải trực tiếp gói ZIP khi có bản mới.
+- **Tự phát hiện học kỳ & danh sách môn trên cổng:**
   - Tự đọc học kỳ hiện hành trực tiếp trên trang đăng ký (`HK1`, `HK2`, `HK3`, `HK Hè`, `HK Phụ` của mọi năm học) để hiển thị tiêu đề, tách kho lưu trữ theo từng học kỳ và đối chiếu an toàn trước khi tích.
   - Không lưu sẵn mã môn cá nhân. Khi mở panel lần đầu (hoặc bấm **Tự nhận môn trên cổng**), tiện ích tự quét bảng để lấy toàn bộ môn hiện có của ngành bạn dưới dạng danh sách thẻ tích chọn nhanh (`1–12` môn).
 - **Hỗ trợ cột `Tổ` (Nhóm + Tổ thực hành) và mã nhóm mở rộng:** Phân biệt chính xác các dòng cùng `Nhóm` nhưng khác `Tổ` (ví dụ `N01 · Tổ 01` và `N01 · Tổ 02` ở các môn thực hành CNTT/ATTT/ĐTVT), hỗ trợ mã nhóm chữ+số (`CLC1`, `01E`...) và số tín chỉ thập phân (`2.5` TC).
@@ -59,7 +60,7 @@ Tiện ích được thiết kế với các lớp bảo vệ cứng để trán
 ```text
 ptit-auto-scheduler/
 ├── extension/              # Thư mục nạp trực tiếp vào trình duyệt (Load unpacked)
-│   ├── manifest.json       # Cấu hình Manifest V3 (v1.3.0)
+│   ├── manifest.json       # Cấu hình Manifest V3 (v1.4.0)
 │   ├── engine.js           # Bộ phân tích ngày/tiết (parse) và bộ ghép lịch backtracking (solve)
 │   ├── panel.js            # Giao diện Shadow DOM, tự nhận kỳ & môn, hỗ trợ cột Tổ, vẽ SVG, lưu storage & tích 3 pha
 │   └── start.js            # Service Worker tiêm script khi cài/cập nhật hoặc bấm biểu tượng extension
@@ -72,7 +73,7 @@ ptit-auto-scheduler/
 ## Cài đặt (Load Unpacked)
 
 ### Cách 1: Tải bản đóng gói sẵn từ mục Releases
-1. Vào mục **Releases** của repo, tải tệp **`PTIT-Tu-Xep-Lich-v1.3.0.zip`** và giải nén ra một thư mục cố định (không xóa sau khi cài).
+1. Vào mục **Releases** của repo, tải tệp **`PTIT-Tu-Xep-Lich-v1.4.0.zip`** và giải nén ra một thư mục cố định (không xóa sau khi cài).
 2. Mở trình duyệt Chromium (Chrome, Edge, Brave, Thorium) và truy cập `chrome://extensions`.
 3. Bật **Developer mode** ở góc trên bên phải.
 4. Nhấn **Load unpacked** và chọn thư mục **`PTIT-Tu-Xep-Lich`** vừa giải nén.
@@ -143,5 +144,5 @@ Chọn từng phương án trong danh sách kết quả để xem mã nhóm/tổ
 | Thành phần trong `manifest.json` | Mục đích |
 |---|---|
 | `permissions: ["scripting", "storage"]` | Tiêm lại script vào tab cổng đăng ký đang mở khi cài/bấm icon và lưu lịch cục bộ trong `chrome.storage.local` |
-| `host_permissions: ["https://dkmh.ptit.edu.vn/*"]` | Giới hạn phạm vi hoạt động duy nhất trên cổng đăng ký môn học PTIT |
+| `host_permissions` | `https://dkmh.ptit.edu.vn/*` (đọc bảng đăng ký môn học) và `https://api.github.com/*` (kiểm tra phiên bản mới từ GitHub Releases khi bấm nút **Cập nhật**) |
 | `content_scripts.matches` | `https://dkmh.ptit.edu.vn/course-registration*` |

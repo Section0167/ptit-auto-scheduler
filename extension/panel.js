@@ -1,6 +1,6 @@
 (() => {
 'use strict'
-const VERSION='1.3.0'
+const VERSION='1.4.0'
 const here = () => location.origin==='https://dkmh.ptit.edu.vn' && /^\/course-registration\/?$/.test(location.pathname)
 if (!here()) return
 const existing=document.querySelector('#ptit-fast')
@@ -45,10 +45,16 @@ footer{margin-top:10px}.row small{max-width:160px}#stop{margin-bottom:6px}
 #saved{margin-top:8px;color:#496078}#saved button{padding:3px 10px;margin-left:6px;font-size:13px}
 #choices label{display:grid;grid-template-columns:96px 1fr;align-items:center;margin-bottom:6px;font-weight:600}
 #choices select{min-width:0;width:100%;font-size:13px}
+#update{font-size:12px;padding:4px 9px}
+#updateBar{font-size:12.5px;padding:7px 10px;border-radius:8px;margin:0 0 8px;background:#f4f8fc;border:1px solid #d5e2f0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#updateBar[data-new]{background:#fff5f5;border-color:#ebb8be;color:#8e1823}
+#updateBar a{color:#af1824;font-weight:700;text-decoration:none}
+#updateBar a:hover{text-decoration:underline}
 #status[data-error]{color:#95222c;background:#fff0f1}
 </style>
 <button id="open">Xếp lịch · PTIT</button>
-<article hidden><header><strong id="title">Xếp lịch · PTIT</strong><button id="close" aria-label="Thu gọn">×</button></header>
+<article hidden><header><strong id="title">Xếp lịch · PTIT</strong><button type="button" id="update" title="Kiểm tra phiên bản mới trên GitHub">Cập nhật</button><button id="close" aria-label="Thu gọn">×</button></header>
+<div id="updateBar" hidden></div>
 <div class="field-head"><label for="codes">Mã môn học</label><button type="button" id="detect">Tự nhận môn trên cổng</button></div>
 <input id="codes" spellcheck="false" value="" placeholder="Bấm Tự nhận môn hoặc nhập 1–12 mã môn cách nhau dấu cách">
 <div id="detected" hidden></div>
@@ -302,6 +308,39 @@ $('#detect').onclick=()=>detectCourses(false)
 $('#am').onclick=()=>generate(1)
 $('#pm').onclick=()=>generate(7)
 $('#close').onclick=()=>{$('article').hidden=true;$('#open').hidden=false}
+$('#update').onclick=async()=>{
+ const btn=$('#update'),bar=$('#updateBar')
+ btn.disabled=true;bar.hidden=false;bar.removeAttribute('data-new')
+ bar.textContent='Đang kiểm tra cập nhật trên GitHub (v'+VERSION+')…'
+ try{
+  const res=await chrome.runtime.sendMessage({type:'ptit-check-update'})
+  bar.replaceChildren()
+  const span=document.createElement('span')
+  const links=document.createElement('span')
+  const makeLink=(href,text)=>{
+   const a=document.createElement('a')
+   a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text
+   return a
+  }
+  if(!res?.ok){
+   span.textContent='Không kiểm tra được bản mới ('+(res?.error||'lỗi mạng')+').'
+   links.append(makeLink(res?.releaseUrl||'https://github.com/Section0167/ptit-auto-scheduler/releases/latest','Mở GitHub Releases'))
+  }else if(res.hasUpdate){
+   bar.setAttribute('data-new','')
+   span.textContent='Có bản mới v'+res.latest+' (hiện tại v'+res.current+').'
+   if(res.downloadUrl){
+    links.append(makeLink(res.downloadUrl,'Tải ZIP'),' · ')
+   }
+   links.append(makeLink(res.releaseUrl,'Xem Release'))
+  }else{
+   span.textContent='Đang dùng bản mới nhất (v'+res.current+').'
+   links.append(makeLink(res.releaseUrl,'GitHub'))
+  }
+  bar.append(span,links)
+ }catch(e){
+  bar.textContent='Không kiểm tra được cập nhật: '+(e?.message||'lỗi tiện ích')
+ }finally{btn.disabled=false}
+}
 $('#stop').onclick=()=>{cancel=true}
 $('#apply').onclick=()=>run()
 
